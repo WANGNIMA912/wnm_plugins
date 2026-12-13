@@ -1,0 +1,77 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net46</TargetFramework>
+    <AssemblyName>KKS.SoundTimelineBaker</AssemblyName>
+    <RootNamespace>KKS.SoundTimelineBaker</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+    <Version>2.0.0</Version>
+
+    <PluginVersionFile>$(MSBuildProjectDirectory)\obj\$(Configuration)\$(TargetFramework)\PluginVersion.g.cs</PluginVersionFile>
+
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <RefDir Condition="'$(RefDir)' == ''">$(MSBuildThisFileDirectory)..\lib</RefDir>
+
+    <GameDir Condition="'$(GameDir)' == ''">$(MSBuildThisFileDirectory)..\BepInEx_win_x64_5.4.23.5</GameDir>
+    <DeployDir Condition="'$(DeployDir)' == ''">$(GameDir)\BepInEx\plugins\KKS_SoundTimelineBaker</DeployDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx"><HintPath>$(RefDir)\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp"><HintPath>$(RefDir)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(RefDir)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(RefDir)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AudioModule"><HintPath>$(RefDir)\UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(RefDir)\UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(RefDir)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(RefDir)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(RefDir)\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(RefDir)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Timeline"><HintPath>$(RefDir)\Timeline.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(PluginVersionFile)" />
+  </ItemGroup>
+
+  <Target Name="GeneratePluginVersion" BeforeTargets="CoreCompile">
+    <MakeDir Directories="$(MSBuildProjectDirectory)\obj\$(Configuration)\$(TargetFramework)" />
+    <ItemGroup>
+      <_PluginVersionLine Include="namespace KKS.SoundTimelineBaker" />
+      <_PluginVersionLine Include="{" />
+      <_PluginVersionLine Include="    public partial class SoundTimelineBakerPlugin" />
+      <_PluginVersionLine Include="    {" />
+      <_PluginVersionLine Include="        public const string PluginVersion = &quot;$(Version)&quot;%3B" />
+      <_PluginVersionLine Include="    }" />
+      <_PluginVersionLine Include="}" />
+    </ItemGroup>
+    <WriteLinesToFile
+      File="$(PluginVersionFile)"
+      Lines="@(_PluginVersionLine)"
+      Overwrite="true"
+      WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <FileWrites Include="$(PluginVersionFile)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="CheckRefs" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(RefDir)\BepInEx.dll')" Text="缺少编译引用：$(RefDir)\BepInEx.dll" />
+    <Error Condition="!Exists('$(RefDir)\Assembly-CSharp.dll')" Text="缺少编译引用：$(RefDir)\Assembly-CSharp.dll" />
+    <Error Condition="!Exists('$(RefDir)\UnityEngine.AudioModule.dll')" Text="缺少编译引用：$(RefDir)\UnityEngine.AudioModule.dll" />
+    <Error Condition="!Exists('$(RefDir)\Timeline.dll')" Text="缺少编译引用：$(RefDir)\Timeline.dll" />
+    <Error Condition="!Exists('$(RefDir)\UnityEngine.IMGUIModule.dll') Or !Exists('$(RefDir)\UnityEngine.TextRenderingModule.dll')" Text="缺少 IMGUI 依赖" />
+  </Target>
+
+  <Target Name="DeployToGame" AfterTargets="Build" Condition="'$(Deploy)' == 'true'">
+    <MakeDir Directories="$(DeployDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(DeployDir)" />
+    <Message Importance="high" Text="Deployed $(TargetFileName) -> $(DeployDir)" />
+  </Target>
+
+</Project>
